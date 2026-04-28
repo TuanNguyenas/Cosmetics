@@ -1,0 +1,25 @@
+git_credentials.md
+.vscode/
+
+# JDK
+oracleJdk-26/
+
+# Node
+node_modules/
+dist/
+.eslintcache
+.env
+
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+mvnw
+mvnw.cmd
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,157 @@
+trigger:
+  branches:
+    include:
+    - main
+variables:
+- name: MAVEN_OPTS
+  value: -Xmx2g
+- group: 'A'  # Variable group containing deployment tokens
+stages:
+# =============================
+# Stage 1: Build Backend + Frontend
+# =============================
+- stage: Build
+  displayName: Build and Publish Artifacts
+  jobs:
+  - job: Backend
+    displayName: Build Backend (Maven)
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: JavaToolInstaller@0
+      inputs:
+        jdkSourceOption: 'PreInstalled'
+        versionSpec: '21'
+        jdkArchitectureOption: 'x64'
+    - task: CmdLine@2
+      displayName: 'Show Java version'
+      inputs:
+        script: java -version
+    - task: Cache@2
+      inputs:
+        key: 'maven | "$(Agent.OS)" | **/pom.xml'
+        restoreKeys: |
+          maven | "$(Agent.OS)"
+        path: $(HOME)/.m2/repository
+    - task: CmdLine@2
+      displayName: 'Run Maven package'
+      inputs:
+        script: |
+          chmod +x ./mvnw
+          ./mvnw -B -DskipTests package
+        workingDirectory: backend
+    - task: CmdLine@2
+      displayName: 'List backend/target files'
+      inputs:
+        script: |
+          ls -R target
+        workingDirectory: backend
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'backend/target'
+        artifact: 'backend-artifact'
+        publishLocation: 'pipeline'
+  - job: Frontend
+    displayName: Build Frontend (React/Vite)
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '18.x'
+    - task: Cache@2
+      inputs:
+        key: 'npm | "$(Agent.OS)" | frontend/package-lock.json'
+        restoreKeys: |
+          npm | "$(Agent.OS)"
+        path: frontend/node_modules
+    - task: CmdLine@2
+      displayName: 'Install npm dependencies'
+      inputs:
+        script: |
+          npm ci
+        workingDirectory: frontend
+    - task: CmdLine@2
+      displayName: 'Build frontend (Vite/React)'
+      inputs:
+        script: |
+          npm run build
+        workingDirectory: frontend
+    - task: CmdLine@2
+      displayName: 'List frontend/dist files'
+      inputs:
+        script: |
+          ls -R dist
+        workingDirectory: frontend
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'frontend/dist'
+        artifact: 'frontend-dist'
+        publishLocation: 'pipeline'
+
+
+# =============================
+# Stage 2: Deploy
+# =============================
+- stage: Deploy
+  displayName: Deploy Backend + Frontend
+  dependsOn: Build
+  jobs:
+  - deployment: DeployJob
+    displayName: Deploy to Azure App Services
+    environment: 'production'
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          # ---------- Download Artifacts ----------
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              artifact: 'backend-artifact'
+              path: '$(Pipeline.Workspace)/backend'
+
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              artifact: 'frontend-dist'
+              path: '$(Pipeline.Workspace)/frontend'
+          # ---------- Debug Artifact Paths ----------
+          - script: |
+              echo "===== BACKEND ARTIFACT ====="
+              echo "$(Pipeline.Workspace)/backend"
+              ls -R "$(Pipeline.Workspace)/backend"
+              echo "===== FRONTEND ARTIFACT ====="
+              echo "$(Pipeline.Workspace)/frontend"
+              ls -R "$(Pipeline.Workspace)/frontend"
+            displayName: '🔍 Debug: Show artifact structure'
+          
+          # ---------- Deploy Backend ----------
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: 'Azure-Connection'  # Service Connection for backend
+              appName: 'CosmeticPlatform'                      # App Service backend
+              package: '$(Pipeline.Workspace)/backend/*.jar'
+              removeAdditionalFilesFlag: true               # overwrite files
+
+          - script: |
+              echo "Copying frontend artifact to source folder..."
+              mkdir -p $(System.DefaultWorkingDirectory)/frontend
+              cp -r $(Pipeline.Workspace)/frontend/* $(System.DefaultWorkingDirectory)/frontend/
+              echo "✅ Copied files:"
+              ls -l $(System.DefaultWorkingDirectory)/frontend
+            displayName: 'Fix: Move frontend files into repo directory'
+
+          # ---------- Deploy Frontend ----------
+          - script: |
+              cd $(Pipeline.Workspace)/frontend
+              ls -la
+            displayName: 'Debug: Show frontend files before deploy'
+
+          - task: AzureStaticWebApp@0
+            inputs:
+              azure_static_web_apps_api_token: 'dee039e1e5f22dd46e44bf11f093e71a815a1949aea440d3b5fb85ae999c899201-683416d8-5c36-4ede-8972-7d70a51171b800014020b1dfcb00'
+              app_location: 'frontend'                # vì ta deploy từ thư mục hiện tại
+              output_location: ''              # không cần vì đã có index.html, assets,...
+              skip_app_build: true             # không build lại
+

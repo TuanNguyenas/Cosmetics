@@ -1,0 +1,192 @@
+/* Filters Component */
+.filters-container {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* Filters Header */
+.filters-header {
+  margin-bottom: 16px;
+}
+
+.filters-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Filters Content */
+.filters-content {
+  margin-bottom: 20px;
+}
+
+/* Filter Section */
+.filter-section {
+  margin-bottom: 16px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 12px;
+}
+
+.filter-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+/* Filter Section Header */
+.filter-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+}
+
+.filter-section-header:hover {
+  color: #007bff;
+}
+
+.filter-section-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chevron {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.2s ease;
+}
+
+.filter-section-header:hover .chevron {
+  color: #007bff;
+}
+
+/* Filter Options */
+.filter-options {
+  margin-top: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  transition: color 0.2s ease;
+}
+
+.filter-option:hover {
+  color: #333;
+}
+
+/* Custom Checkbox */
+.filter-option input[type="checkbox"] {
+  display: none;
+}
+
+.checkmark {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ddd;
+  border-radius: 3px;
+  position: relative;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.filter-option input[type="checkbox"]:checked + .checkmark {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.filter-option input[type="checkbox"]:checked + .checkmark::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.checkmark:hover {
+  border-color: #007bff;
+}
+
+.option-label {
+  font-size: 13px;
+  line-height: 1.4;
+  user-select: none;
+}
+
+/* Apply Button */
+.apply-button {
+  width: 100%;
+  background: #ff6b9d;
+
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.apply-button:hover {
+  background: #ff6b9d;
+}
+
+.apply-button:active {
+  background: #ea20ea;
+}
+
+.apply-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(248, 51, 199, 0.25);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .filters-container {
+    width: 100%;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .filters-container {
+    padding: 12px;
+  }
+  
+  .filters-header h3 {
+    font-size: 16px;
+  }
+  
+  .filter-section-header h3 {
+    font-size: 13px;
+  }
+  
+  .option-label {
+    font-size: 12px;
+  }
+}

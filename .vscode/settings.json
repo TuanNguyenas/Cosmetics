@@ -1,0 +1,25 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "dbcode.connections": [
+        {
+            "connectionId": "f8pezi9wBKMovXXCU5s2K",
+            "name": "Tuấn",
+            "driver": "mysql",
+            "connectionType": "host",
+            "host": "mysql-2f43de5c-tinhalecsut-c0m5c1.g.aivencloud.com",
+            "port": 22599,
+            "ssl": false,
+            "username": "avnadmin",
+            "password": "",
+            "savePassword": "secretStorage",
+            "database": "des_beauty",
+            "readOnly": false,
+            "postConnectionSqlType": "inline",
+            "connectionTimeout": 30,
+            "driverOptions": {
+                "retrievePublickey": true
+            }
+        }
+    ]
+}
